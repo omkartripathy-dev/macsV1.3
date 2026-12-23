@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Owner tools | Maa Advance Computing Solutions</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script>(function(){var t=null;try{t=localStorage.getItem("maa-theme")}catch(e){}document.documentElement.dataset.theme=t||"light"})()</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>.o{max-width:860px;margin:0 auto;padding:32px clamp(16px,4vw,32px) 60px}.o h1{font-size:2rem;margin:0 0 8px}.o h3{margin:26px 0 8px}.o textarea[readonly]{background:var(--bg2)}.warn{margin:18px 0 0;padding:14px 16px;border-radius:12px;background:var(--bg2);border-left:4px solid var(--accent);font-weight:600}.o .btn{margin-top:10px}.o .row2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media(max-width:640px){.o .row2{grid-template-columns:1fr}}</style></head>
+<body><main class="o"><h1>Owner tools: update a status</h1><p style="color:var(--mute)">For you only. When a customer sends a booking or enquiry on WhatsApp, the message has an ID like <b>MACS-261221-K7QD</b>. Enter it here, pick the status, then paste the row into your Google Sheet (or site-data.js) and send the customer the message below. Nothing on this page is saved or uploaded.</p>
+<div class="card"><div class="row2"><div><label for="oid">Request ID (from the WhatsApp message)</label><input id="oid" placeholder="MACS-261221-K7QD" autocomplete="off"></div><div><label for="odv">Device or item</label><input id="odv" placeholder="Laptop"></div></div>
+<div class="row2"><div><label for="ost">Status</label><select id="ost"><option value="received">Received</option><option value="checking">Being checked</option><option value="parts">Waiting for parts</option><option value="ready">Ready for pickup</option><option value="delivered">Delivered</option></select></div><div><label for="onote">Note for the customer (optional, public)</label><input id="onote" placeholder="Screen ordered, 2 days"></div></div>
+<div class="row2"><div><label for="oph">Customer phone (only used to open WhatsApp)</label><input id="oph" inputmode="tel" placeholder="9876543210"></div><div><label for="osite">Website address</label><input id="osite"></div></div>
+<p class="warn">The status sheet is public. Never type a customer's name or phone number into the sheet, the note, or site-data.js.</p>
+<h3>1. Row for your Google Sheet</h3><textarea id="orow" readonly rows="2"></textarea><button type="button" class="btn alt sm" data-c="orow">Copy row</button>
+<h3>2. Or one line for site-data.js (inside tracking:[ ])</h3><textarea id="ojs" readonly rows="2"></textarea><button type="button" class="btn alt sm" data-c="ojs">Copy line</button>
+<h3>3. WhatsApp message to the customer</h3><textarea id="omsg" rows="5"></textarea><a id="owa" class="btn wa" target="_blank" rel="noopener" href="#">Open WhatsApp</a> <button type="button" class="btn alt sm" data-c="omsg">Copy message</button>
+</div></main>
+<script>
+(function(){var $=function(s){return document.querySelector(s)};var L={received:"Received",checking:"Being checked",parts:"Waiting for parts",ready:"Ready for pickup",delivered:"Delivered"};
+$("#osite").value=location.protocol.indexOf("http")==0?location.href.replace(/owner\.html.*$/,""):"https://your-site-address/";
+function q(s){return String(s).replace(/"/g,'\\"')}
+function upd(){var id=$("#oid").value.trim().toUpperCase(),dv=$("#odv").value.trim(),st=$("#ost").value,nt=$("#onote").value.trim(),ph=$("#oph").value.replace(/\D/g,"").slice(-10),site=$("#osite").value.trim().replace(/#.*$/,""),d=new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+$("#orow").value=[id,dv,st,nt,d].join("\t");
+$("#ojs").value='{ref:"'+q(id)+'",device:"'+q(dv)+'",status:"'+st+'",note:"'+q(nt)+'",updated:"'+d+'"},';
+$("#omsg").value="Hello! Update for your request "+id+" at Maa Advance Computing Solutions: "+L[st]+"."+(nt?" Note: "+nt+".":"")+"\nTrack it anytime: "+site+"#track="+id;
+var w=$("#owa");if(ph.length==10){w.href="https://wa.me/91"+ph+"?text="+encodeURIComponent($("#omsg").value);w.removeAttribute("aria-disabled");w.style.opacity=1}else{w.href="#";w.setAttribute("aria-disabled","true");w.style.opacity=.5}}
+document.addEventListener("input",function(e){if(e.target.id=="omsg"){var ph=$("#oph").value.replace(/\D/g,"").slice(-10);if(ph.length==10)$("#owa").href="https://wa.me/91"+ph+"?text="+encodeURIComponent($("#omsg").value)}else upd()});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;var t=$("#"+b.dataset.c);t.select();var ok=false;try{ok=document.execCommand("copy")}catch(x){}if(!ok&&navigator.clipboard)navigator.clipboard.writeText(t.value);var o=b.textContent;b.textContent="Copied";setTimeout(function(){b.textContent=o},1200)});
+$("#owa").addEventListener("click",function(e){if(this.getAttribute("aria-disabled")=="true")e.preventDefault()});upd()})();
+</script></body></html>

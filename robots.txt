@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /owner.html
+# After you have your final web address, add this line:
+# Sitemap: https://YOUR-ADDRESS/sitemap.xml
